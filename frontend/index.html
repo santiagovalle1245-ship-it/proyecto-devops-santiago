@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Bitácora DevOps</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; background-color: #f4f4f9; }
+        input, button { padding: 10px; margin: 5px; font-size: 16px; }
+        button { background-color: #007bff; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Bienvenido a la Bitácora del Proyecto</h1>
+    <p>Ingresa tu nombre para dejar un registro en la Base de Datos</p>
+    
+    <input type="text" id="nombreInput" placeholder="Tu nombre...">
+    <button onclick="enviarVisita()">Registrar Visita</button>
+
+    <script>
+        function enviarVisita() {
+            const nombre = document.getElementById('nombreInput').value;
+            if(!nombre) return alert("Por favor ingresa un nombre");
+
+            // Hacemos la petición POST a nuestro Backend
+            fetch('http://localhost:3000/api/visitas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre: nombre })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert("¡Visita registrada exitosamente!");
+                document.getElementById('nombreInput').value = '';
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    </script>
+</body>
+</html>

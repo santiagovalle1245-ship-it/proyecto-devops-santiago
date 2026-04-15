@@ -1,0 +1,51 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Infraestructura del Proyecto DevOps: EC2, Security Group y S3'
+
+Resources:
+  # 1. Nuestro Cadenero (Security Group)
+  MiGrupoDeSeguridad:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Permitir acceso SSH y web a la aplicacion
+      # 📌 COMENTARIO REQUERIDO POR LA RÚBRICA:
+      # ¿Cómo se deben configurar los Security Groups para permitir acceso a la aplicación?
+      # R: Se deben configurar reglas de entrada (Inbound Rules) abriendo los puertos TCP específicos
+      # que usa la aplicación hacia la IP 0.0.0.0/0 (Internet). Por ejemplo:
+      # - Puerto 3000 (Backend)
+      # - Puerto 5173 (Frontend con Vite)
+      # - Puerto 8080 (Nuestro puerto de Frontend mapeado en Docker Compose)
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 22    # Permite conectarnos por terminal (SSH)
+          ToPort: 22
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 8080  # Permite ver la web en el navegador
+          ToPort: 8080
+          CidrIp: 0.0.0.0/0
+
+  # 2. Nuestra Computadora (Instancia EC2)
+  MiServidorWeb:
+    Type: AWS::EC2::Instance
+    Properties:
+      InstanceType: t2.micro # Nivel gratuito (no gastará tus créditos rápido)
+      # Usa la última versión de Ubuntu automáticamente
+      ImageId: '{{resolve:ssm:/aws/service/canonical/ubuntu/server/22.04/stable/current/amd64/hvm/ebs-gp2/ami-id}}'
+      KeyName: vockey # Llave estándar de AWS Academy Learner Lab
+      SecurityGroupIds: 
+        - !Ref MiGrupoDeSeguridad
+      Tags:
+        - Key: Name
+          Value: Servidor-DevOps-Santiago
+
+  # 3. Nuestro Almacenamiento (Bucket S3)
+  MiBucketS3:
+    Type: AWS::S3::Bucket
+    Properties:
+      # El nombre debe ser único en todo el mundo, usamos tu ID de cuenta al final
+      BucketName: !Sub 'bucket-logs-devops-santiago-${AWS::AccountId}'
+
+Outputs:
+  DireccionIPDelServidor:
+    Description: "IP Publica para ver la aplicacion"
+    Value: !GetAtt MiServidorWeb.PublicIp

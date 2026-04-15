@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  # 1. Base de Datos
+  db:
+    image: mongo:latest
+    container_name: bitacora-db
+    ports:
+      - "27017:27017"
+
+  # 2. Nuestro Backend
+  backend:
+    build: ./backend
+    container_name: bitacora-backend
+    ports:
+      - "3000:3000"
+    environment:
+      # Le decimos al backend cómo conectarse a la DB dentro de Docker
+      - MONGO_URI=mongodb://db:27017/bitacora
+    volumes:
+      # Sincronizamos la carpeta de logs local con la del contenedor
+      - ./backend/logs:/app/logs
+    depends_on:
+      - db
+
+  # 3. Nuestro Frontend
+  frontend:
+    build: ./frontend
+    container_name: bitacora-frontend
+    ports:
+      # Mapeamos el puerto 8080 de tu ASUS al 80 del contenedor
+      - "8080:80"
+    depends_on:
+      - backend

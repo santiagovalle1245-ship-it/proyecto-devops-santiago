@@ -1,28 +1,38 @@
 # Proyecto Final DevOps - Santiago Valle
 
-## 1. Descripción del Proyecto
-Este proyecto demuestra la implementación de un ciclo de vida DevOps completo para una aplicación web (Frontend en React, Backend en Node.js, Base de Datos en MongoDB). Incluye control de versiones, contenerización, infraestructura como código (IaC) y automatización de despliegue en AWS.
+## Descripción del proyecto
+Este proyecto demuestra la implementación de un ciclo de vida DevOps completo para una aplicación web. Consiste en un sistema de Bitácora donde los usuarios pueden registrar visitas, las cuales se almacenan en una base de datos y generan logs de actividad. Todo el sistema está contenerizado y desplegado de forma automatizada en la nube.
 
-## 2. Aplicación y Generación de Logs
-La aplicación cuenta con un frontend que se comunica con una API RESTful. El backend se conecta exitosamente a MongoDB y genera registros de actividad en el archivo `backend/logs/app.log`.
+## Arquitectura
+El proyecto utiliza una arquitectura de microservicios contenerizados:
+* **Frontend:** Aplicación web cliente servida a través de Vite/Nginx.
+* **Backend:** API RESTful construida con Node.js y Express.
+* **Base de Datos:** MongoDB.
+* **Infraestructura en la nube:** AWS (EC2 para cómputo, S3 para almacenamiento de logs, Security Groups para red).
 
-## 3. Control de Versiones (Git y GitHub)
-El proyecto cuenta con un repositorio centralizado utilizando estrategias de ramificación. Todo el desarrollo principal se realizó en la rama `feature/app-base`.
+## Tecnologías utilizadas
+* **Desarrollo:** React, Node.js, Express, MongoDB.
+* **Control de Versiones:** Git y GitHub.
+* **Contenerización:** Docker y Docker Compose.
+* **Automatización:** Bash Scripting y Cron.
+* **Infraestructura como Código (IaC):** AWS CloudFormation (YAML).
 
-## 4. Contenerización (Docker)
-Toda la aplicación está paquetizada usando contenedores para garantizar su portabilidad. Se configuró un entorno multi-contenedor usando `docker-compose.yml`.
+## Instrucciones de ejecución local
+1. Clonar el repositorio: `git clone <URL_DEL_REPO>`
+2. Entrar al directorio del proyecto y cambiar a la rama principal: `git checkout feature/app-base`
+3. Ejecutar Docker Compose: `docker-compose up -d --build`
+4. Acceder a la aplicación en el navegador web a través de `http://localhost:8080`
 
-## 5. Automatización (Scripts Bash)
-Se desarrollaron scripts de Bash para automatizar las tareas operativas del servidor:
-* `deploy.sh`: Clona/Actualiza el repositorio y levanta los contenedores.
-* `start_app.sh` y `stop_app.sh`: Controlan el ciclo de encendido y apagado. Ambas tareas se programaron de forma automatizada en el servidor mediante el uso de `crontab`.
+## Instrucciones de despliegue en EC2
+1. Levantar la infraestructura en AWS mediante el archivo `cloudformation/template.yaml`.
+2. Conectarse a la instancia EC2 generada vía SSH.
+3. Instalar Git, Docker y Docker Compose en la instancia.
+4. Clonar el repositorio dentro del servidor.
+5. Dar permisos de ejecución y correr el script de despliegue: `chmod +x deploy.sh && ./deploy.sh`
+6. Acceder mediante la IP Pública de la instancia EC2 y el puerto 8080.
 
-## 6. Infraestructura como Código (AWS CloudFormation)
-Se utilizó CloudFormation (`template.yaml`) para provisionar la infraestructura en AWS de manera declarativa, incluyendo una instancia EC2, un bucket S3 y Security Groups.
-* **Configuración de Security Groups:** Se abrieron los puertos HTTP (8080 y 3000) para acceso web y el puerto 22 (SSH) para administración segura remota, apuntando a la IP global `0.0.0.0/0`.
-
-## 7. Despliegue en EC2
-El servidor EC2 de AWS fue provisionado y configurado con las herramientas necesarias (Git, Docker, Docker Compose). La aplicación fue desplegada en vivo clonando el repositorio y ejecutando el script de automatización para levantar los microservicios.
-
-## 8. Almacenamiento en S3 (Backups)
-Se configuró un rol de IAM (Instance Profile) en la instancia EC2 para otorgar los permisos necesarios de comunicación con S3. El archivo de logs (`app.log`) generado dinámicamente por los contenedores se respaldó de forma exitosa en el Bucket de la nube.
+## Puertos utilizados
+* **8080:** Frontend (Mapeado hacia el puerto 5173 interno del contenedor web).
+* **3000:** Backend (API REST).
+* **27017:** MongoDB (Base de datos interna).
+* **22:** SSH (Acceso administrativo a la instancia EC2).
